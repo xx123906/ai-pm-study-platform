@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useAuth } from '@/lib/auth-provider';
-import { weeks, getWeekCourses, type CourseDay } from '@/lib/course-data';
+import { weeks, fetchAllCourses, getWeekCoursesFromList, type CourseDaySummary } from '@/lib/course-data';
 import { BookOpen, CheckCircle2, Clock, ChevronRight } from 'lucide-react';
 import Link from 'next/link';
 
@@ -12,11 +12,17 @@ export default function CoursesPage() {
   const searchParams = useSearchParams();
   const { user, session, isLoading } = useAuth();
   const [checkedInDays, setCheckedInDays] = useState<Set<number>>(new Set());
+  const [allCourses, setAllCourses] = useState<CourseDaySummary[]>([]);
+  const [coursesLoading, setCoursesLoading] = useState(true);
   const selectedWeek = parseInt(searchParams.get('week') || '1');
 
   useEffect(() => {
     if (!isLoading && !user) { router.push('/login'); return; }
     if (user) {
+      fetchAllCourses().then(data => {
+        setAllCourses(data);
+        setCoursesLoading(false);
+      });
       fetch('/api/checkins', { headers: { 'x-session': session?.access_token || '' } })
         .then(r => r.json())
         .then(data => {
@@ -26,11 +32,11 @@ export default function CoursesPage() {
     }
   }, [user, isLoading, router]);
 
-  if (isLoading) {
+  if (isLoading || coursesLoading) {
     return <div className="flex items-center justify-center h-64"><div className="animate-spin w-8 h-8 border-2 border-blue-600 border-t-transparent rounded-full" /></div>;
   }
 
-  const weekCourses = getWeekCourses(selectedWeek);
+  const weekCourses = getWeekCoursesFromList(allCourses, selectedWeek);
   const weekInfo = weeks[selectedWeek - 1];
 
   return (
@@ -95,9 +101,6 @@ export default function CoursesPage() {
                   <div className="flex items-center gap-4 mt-1">
                     <span className="text-xs text-slate-500 dark:text-slate-400 flex items-center gap-1">
                       <Clock className="w-3 h-3" /> {course.estimated_minutes}分钟
-                    </span>
-                    <span className="text-xs text-slate-500 dark:text-slate-400">
-                      {course.quiz.length}道测验题
                     </span>
                   </div>
                 </div>

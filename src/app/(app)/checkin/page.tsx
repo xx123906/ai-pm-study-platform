@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useAuth } from '@/lib/auth-provider';
-import { getCourseDay, weeks } from '@/lib/course-data';
+import { fetchAllCourses, weeks, type CourseDaySummary } from '@/lib/course-data';
 import { CheckCircle2, Circle, Flame, Calendar } from 'lucide-react';
 
 export default function CheckInPage() {
@@ -11,10 +11,16 @@ export default function CheckInPage() {
   const { user, session, isLoading } = useAuth();
   const [checkedInDays, setCheckedInDays] = useState<Set<number>>(new Set());
   const [streak, setStreak] = useState(0);
+  const [allCourses, setAllCourses] = useState<CourseDaySummary[]>([]);
+  const [coursesLoading, setCoursesLoading] = useState(true);
 
   useEffect(() => {
     if (!isLoading && !user) { router.push('/login'); return; }
     if (user) {
+      fetchAllCourses().then(data => {
+        setAllCourses(data);
+        setCoursesLoading(false);
+      });
       fetch('/api/checkins', { headers: { 'x-session': session?.access_token || '' } })
         .then(r => r.json())
         .then(data => {
@@ -25,16 +31,18 @@ export default function CheckInPage() {
     }
   }, [user, isLoading, router]);
 
-  if (isLoading) {
+  if (isLoading || coursesLoading) {
     return <div className="flex items-center justify-center h-64"><div className="animate-spin w-8 h-8 border-2 border-blue-600 border-t-transparent rounded-full" /></div>;
   }
 
   const currentDay = Math.min(checkedInDays.size + 1, 56);
   const totalProgress = Math.round((checkedInDays.size / 56) * 100);
 
+  const getCourseForDay = (day: number) => allCourses.find(c => c.day_number === day);
+
   const handleCheckIn = async (day: number) => {
     if (!user || checkedInDays.has(day)) return;
-    const course = getCourseDay(day);
+    const course = getCourseForDay(day);
     const res = await fetch('/api/checkins', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', 'x-session': session?.access_token || '' },
@@ -97,7 +105,6 @@ export default function CheckInPage() {
               const day = (week.week_number - 1) * 7 + i + 1;
               const isChecked = checkedInDays.has(day);
               const isCurrent = day === currentDay;
-              const course = getCourseDay(day);
               return (
                 <button
                   key={day}

@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useAuth } from '@/lib/auth-provider';
-import { getCourseDay } from '@/lib/course-data';
+import { fetchAllCourses, type CourseDaySummary } from '@/lib/course-data';
 import { StickyNote, Plus, Edit3, Trash2, BookOpen } from 'lucide-react';
 import Link from 'next/link';
 
@@ -22,6 +22,7 @@ export default function NotesPage() {
   const [newDayNumber, setNewDayNumber] = useState(1);
   const [showNewForm, setShowNewForm] = useState(false);
   const [content, setContent] = useState('');
+  const [allCourses, setAllCourses] = useState<CourseDaySummary[]>([]);
 
   useEffect(() => {
     if (!isLoading && !user) { router.push('/login'); return; }
@@ -29,8 +30,14 @@ export default function NotesPage() {
       fetch('/api/notes', { headers: { 'x-session': session?.access_token || '' } })
         .then(r => r.json())
         .then(data => setNotes(data.data || []));
+      fetchAllCourses().then(setAllCourses);
     }
   }, [user, isLoading, router]);
+
+  const getCourseTitle = (dayNumber: number) => {
+    const course = allCourses.find(c => c.day_number === dayNumber);
+    return course?.title || `Day ${dayNumber}`;
+  };
 
   const handleSave = async () => {
     if (!user || !content.trim()) return;
@@ -50,6 +57,17 @@ export default function NotesPage() {
       setEditingNote(null);
       setContent('');
       setShowNewForm(false);
+    }
+  };
+
+  const handleDelete = async (id: string) => {
+    if (!user) return;
+    const res = await fetch(`/api/notes?id=${id}`, {
+      method: 'DELETE',
+      headers: { 'x-session': session?.access_token || '' },
+    });
+    if (res.ok) {
+      setNotes(prev => prev.filter(n => n.id !== id));
     }
   };
 
@@ -92,14 +110,11 @@ export default function NotesPage() {
                 onChange={(e) => setNewDayNumber(parseInt(e.target.value))}
                 className="px-3 py-1.5 rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-700 text-sm text-slate-900 dark:text-white"
               >
-                {Array.from({ length: 56 }, (_, i) => {
-                  const course = getCourseDay(i + 1);
-                  return (
-                    <option key={i + 1} value={i + 1}>
-                      Day {i + 1} - {course?.title}
-                    </option>
-                  );
-                })}
+                {allCourses.map(course => (
+                  <option key={course.day_number} value={course.day_number}>
+                    Day {course.day_number} - {course.title}
+                  </option>
+                ))}
               </select>
             </div>
           )}
@@ -118,7 +133,7 @@ export default function NotesPage() {
             </button>
             <button
               onClick={() => { setShowNewForm(false); setEditingNote(null); setContent(''); }}
-              className="px-4 py-2 rounded-lg bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-400 text-sm font-medium transition-colors"
+              className="px-4 py-2 rounded-lg bg-slate-100 dark:bg-slate-700 text-slate-700 dark:text-slate-300 text-sm font-medium transition-colors"
             >
               取消
             </button>
@@ -127,52 +142,37 @@ export default function NotesPage() {
       )}
 
       {/* Notes List */}
-      {notes.length === 0 && !showNewForm ? (
-        <div className="text-center py-20">
-          <StickyNote className="w-12 h-12 text-slate-300 dark:text-slate-600 mx-auto mb-4" />
-          <p className="text-slate-500 dark:text-slate-400">还没有笔记，开始记录你的学习心得吧!</p>
+      {notes.length === 0 ? (
+        <div className="text-center py-12">
+          <StickyNote className="w-12 h-12 text-slate-300 dark:text-slate-600 mx-auto mb-3" />
+          <p className="text-slate-500 dark:text-slate-400">还没有笔记，开始记录你的学习心得吧</p>
         </div>
       ) : (
         <div className="space-y-3">
-          {notes.map((note) => {
-            const course = getCourseDay(note.day_number);
-            return (
-              <div key={note.id} className="bg-white dark:bg-slate-800 rounded-xl p-5 border border-slate-200 dark:border-slate-700">
-                <div className="flex items-start justify-between mb-2">
-                  <div>
-                    <div className="flex items-center gap-2 mb-1">
-                      <span className="text-xs px-2 py-0.5 rounded bg-blue-100 dark:bg-blue-900/30 text-blue-600 dark:text-blue-400 font-medium">
-                        Day {note.day_number}
-                      </span>
-                      <span className="text-xs text-slate-500 dark:text-slate-400">
-                        {course?.title}
-                      </span>
-                    </div>
-                  </div>
-                  <div className="flex items-center gap-1">
-                    <button
-                      onClick={() => startEdit(note)}
-                      className="p-1.5 rounded hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-400 hover:text-blue-600 transition-colors"
-                    >
-                      <Edit3 className="w-4 h-4" />
-                    </button>
-                    <Link
-                      href={`/courses/${note.day_number}`}
-                      className="p-1.5 rounded hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-400 hover:text-blue-600 transition-colors"
-                    >
-                      <BookOpen className="w-4 h-4" />
-                    </Link>
-                  </div>
+          {notes.map(note => (
+            <div key={note.id} className="bg-white dark:bg-slate-800 rounded-xl p-5 border border-slate-200 dark:border-slate-700">
+              <div className="flex items-start justify-between mb-3">
+                <div className="flex items-center gap-2">
+                  <BookOpen className="w-4 h-4 text-blue-500" />
+                  <span className="text-sm font-medium text-blue-600 dark:text-blue-400">
+                    Day {note.day_number} - {getCourseTitle(note.day_number)}
+                  </span>
                 </div>
-                <p className="text-sm text-slate-600 dark:text-slate-300 whitespace-pre-wrap line-clamp-3">
-                  {note.content}
-                </p>
-                <p className="text-xs text-slate-400 dark:text-slate-500 mt-2">
-                  更新于 {new Date(note.updated_at).toLocaleDateString('zh-CN')}
-                </p>
+                <div className="flex items-center gap-2">
+                  <button onClick={() => startEdit(note)} className="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-400 hover:text-slate-600 dark:hover:text-slate-300">
+                    <Edit3 className="w-4 h-4" />
+                  </button>
+                  <button onClick={() => handleDelete(note.id)} className="p-1.5 rounded-lg hover:bg-red-50 dark:hover:bg-red-900/20 text-slate-400 hover:text-red-500">
+                    <Trash2 className="w-4 h-4" />
+                  </button>
+                </div>
               </div>
-            );
-          })}
+              <p className="text-sm text-slate-600 dark:text-slate-300 whitespace-pre-wrap line-clamp-3">{note.content}</p>
+              <p className="text-xs text-slate-400 dark:text-slate-500 mt-2">
+                {new Date(note.updated_at).toLocaleDateString('zh-CN')} · {note.content.length}字
+              </p>
+            </div>
+          ))}
         </div>
       )}
     </div>

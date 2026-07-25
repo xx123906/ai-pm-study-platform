@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useAuth } from '@/lib/auth-provider';
-import { weeks, getCourseDay } from '@/lib/course-data';
+import { weeks, fetchCourseDay, type CourseDay } from '@/lib/course-data';
 import { BookOpen, CheckCircle2, Flame, Target, TrendingUp, Clock, ChevronRight } from 'lucide-react';
 import Link from 'next/link';
 
@@ -20,6 +20,7 @@ export default function DashboardPage() {
   const { user, session, isLoading } = useAuth();
   const [stats, setStats] = useState<Stats | null>(null);
   const [checkedInDays, setCheckedInDays] = useState<Set<number>>(new Set());
+  const [todayCourse, setTodayCourse] = useState<CourseDay | null>(null);
 
   useEffect(() => {
     if (!isLoading && !user) {
@@ -33,6 +34,8 @@ export default function DashboardPage() {
           setStats(data.stats);
           const days = new Set<number>(data.checkIns?.map((c: { day_number: number }) => c.day_number) || []);
           setCheckedInDays(days);
+          const currentDay = Math.min(days.size + 1, 56);
+          fetchCourseDay(currentDay).then(setTodayCourse);
         });
     }
   }, [user, isLoading, router]);
@@ -43,7 +46,6 @@ export default function DashboardPage() {
 
   const currentDay = Math.min(checkedInDays.size + 1, 56);
   const currentWeek = Math.ceil(currentDay / 7);
-  const todayCourse = getCourseDay(currentDay);
   const totalProgress = Math.round((checkedInDays.size / 56) * 100);
 
   return (
@@ -118,75 +120,87 @@ export default function DashboardPage() {
           {weeks.map((w) => (
             <div key={w.week_number} className="text-center">
               <div className={`w-6 h-6 rounded-full flex items-center justify-center text-xs font-medium mx-auto ${
-                (stats?.weeklyProgress?.[w.week_number] || 0) >= 7
-                  ? 'bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-400'
-                  : (stats?.weeklyProgress?.[w.week_number] || 0) > 0
-                    ? 'bg-blue-100 dark:bg-blue-900/30 text-blue-700 dark:text-blue-400'
-                    : 'bg-slate-100 dark:bg-slate-700 text-slate-400'
+                w.week_number <= currentWeek
+                  ? 'bg-blue-600 text-white'
+                  : 'bg-slate-200 dark:bg-slate-600 text-slate-500 dark:text-slate-400'
               }`}>
                 {w.week_number}
               </div>
-              <p className="text-[10px] text-slate-500 dark:text-slate-400 mt-1 hidden md:block">{w.title.slice(0, 4)}</p>
+              <p className="text-[10px] text-slate-500 dark:text-slate-400 mt-1 hidden sm:block">{w.title.slice(0, 4)}</p>
             </div>
           ))}
         </div>
       </div>
 
-      {/* Today's Task */}
+      {/* Today's Course */}
       {todayCourse && (
-        <div className="bg-gradient-to-r from-blue-600 to-blue-700 dark:from-blue-700 dark:to-blue-800 rounded-xl p-6 text-white">
-          <div className="flex items-center justify-between">
-            <div>
-              <p className="text-blue-200 text-sm mb-1">今日任务 - 第{currentWeek}周 Day {currentDay}</p>
-              <h3 className="text-xl font-bold">{todayCourse.title}</h3>
-              <p className="text-blue-200 text-sm mt-2">预计学习时长：{todayCourse.estimated_minutes} 分钟</p>
-            </div>
-            <Link
-              href={`/courses/${currentDay}`}
-              className="flex items-center gap-1 px-4 py-2 bg-white/20 hover:bg-white/30 rounded-lg transition-colors text-sm font-medium"
-            >
+        <div className="bg-white dark:bg-slate-800 rounded-xl p-5 border border-slate-200 dark:border-slate-700">
+          <div className="flex items-center justify-between mb-3">
+            <h3 className="font-semibold text-slate-900 dark:text-white">今日课程</h3>
+            <Link href={`/courses/${currentDay}`} className="text-sm text-blue-600 dark:text-blue-400 flex items-center gap-1 hover:underline">
               开始学习 <ChevronRight className="w-4 h-4" />
             </Link>
+          </div>
+          <div className="flex items-center gap-4">
+            <div className="w-12 h-12 rounded-xl bg-blue-100 dark:bg-blue-900/30 flex items-center justify-center">
+              <BookOpen className="w-6 h-6 text-blue-600 dark:text-blue-400" />
+            </div>
+            <div>
+              <p className="font-medium text-slate-900 dark:text-white">{todayCourse.title}</p>
+              <p className="text-sm text-slate-500 dark:text-slate-400">第{todayCourse.week_number}周 · Day {todayCourse.day_number} · {todayCourse.estimated_minutes}分钟</p>
+            </div>
           </div>
         </div>
       )}
 
-      {/* Week Overview */}
-      <div>
-        <h2 className="text-lg font-semibold text-slate-900 dark:text-white mb-4">课程概览</h2>
-        <div className="grid md:grid-cols-2 gap-4">
-          {weeks.map((week) => {
-            const weekCompleted = stats?.weeklyProgress?.[week.week_number] || 0;
-            const weekProgress = Math.round((weekCompleted / 7) * 100);
+      {/* Weekly Progress */}
+      <div className="bg-white dark:bg-slate-800 rounded-xl p-5 border border-slate-200 dark:border-slate-700">
+        <div className="flex items-center justify-between mb-4">
+          <h3 className="font-semibold text-slate-900 dark:text-white">每周进度</h3>
+          <TrendingUp className="w-5 h-5 text-slate-400" />
+        </div>
+        <div className="space-y-3">
+          {weeks.map((w) => {
+            const weekStart = (w.week_number - 1) * 7 + 1;
+            const weekEnd = weekStart + 6;
+            const completedDays = Array.from({ length: 7 }, (_, i) => weekStart + i)
+              .filter(d => checkedInDays.has(d)).length;
+            const progress = Math.round((completedDays / 7) * 100);
             return (
-              <Link
-                key={week.week_number}
-                href={`/courses?week=${week.week_number}`}
-                className="bg-white dark:bg-slate-800 rounded-xl p-5 border border-slate-200 dark:border-slate-700 hover:shadow-md transition-all duration-200 group"
-              >
-                <div className="flex items-start justify-between">
-                  <div>
-                    <p className="text-xs text-blue-600 dark:text-blue-400 font-medium mb-1">第{week.week_number}周</p>
-                    <h3 className="font-semibold text-slate-900 dark:text-white group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors">
-                      {week.title}
-                    </h3>
-                    <p className="text-sm text-slate-500 dark:text-slate-400 mt-1">{week.description}</p>
-                  </div>
-                  <div className="text-right">
-                    <p className="text-sm font-medium text-slate-900 dark:text-white">{weekProgress}%</p>
-                    <p className="text-xs text-slate-500 dark:text-slate-400">{weekCompleted}/7天</p>
-                  </div>
+              <div key={w.week_number}>
+                <div className="flex items-center justify-between mb-1">
+                  <span className="text-sm text-slate-600 dark:text-slate-400">第{w.week_number}周：{w.title}</span>
+                  <span className="text-xs text-slate-500 dark:text-slate-400">{completedDays}/7</span>
                 </div>
-                <div className="mt-3 w-full h-2 bg-slate-200 dark:bg-slate-700 rounded-full overflow-hidden">
+                <div className="w-full h-2 bg-slate-200 dark:bg-slate-700 rounded-full overflow-hidden">
                   <div
                     className="h-full bg-blue-500 rounded-full transition-all duration-300"
-                    style={{ width: `${weekProgress}%` }}
+                    style={{ width: `${progress}%` }}
                   />
                 </div>
-              </Link>
+              </div>
             );
           })}
         </div>
+      </div>
+
+      {/* Quick Links */}
+      <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+        {[
+          { href: '/calendar', label: '学习日历', icon: '📅' },
+          { href: '/stats', label: '数据统计', icon: '📊' },
+          { href: '/wrong-questions', label: '错题本', icon: '📝' },
+          { href: '/community', label: '学习社区', icon: '👥' },
+        ].map(link => (
+          <Link
+            key={link.href}
+            href={link.href}
+            className="bg-white dark:bg-slate-800 rounded-xl p-4 border border-slate-200 dark:border-slate-700 hover:shadow-md transition-all text-center"
+          >
+            <span className="text-2xl">{link.icon}</span>
+            <p className="text-sm font-medium text-slate-900 dark:text-white mt-2">{link.label}</p>
+          </Link>
+        ))}
       </div>
     </div>
   );
