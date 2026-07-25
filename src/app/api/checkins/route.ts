@@ -44,6 +44,25 @@ export async function POST(request: NextRequest) {
   if (!day_number) return NextResponse.json({ error: '缺少day_number' }, { status: 400 });
 
   const adminClient = getSupabaseClient();
+
+  // === 解锁校验 ===
+  // Day 1 默认解锁，Day N (N>1) 需要 Day N-1 已打卡
+  if (day_number > 1) {
+    const { data: prevCheckIn } = await adminClient
+      .from('check_ins')
+      .select('day_number')
+      .eq('user_id', user.id)
+      .eq('day_number', day_number - 1)
+      .maybeSingle();
+
+    if (!prevCheckIn) {
+      return NextResponse.json(
+        { error: `请先完成第 ${day_number - 1} 天的打卡` },
+        { status: 403 }
+      );
+    }
+  }
+
   const week_number = Math.ceil(day_number / 7);
 
   // Upsert check-in

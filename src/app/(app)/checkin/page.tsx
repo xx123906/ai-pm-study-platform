@@ -3,8 +3,8 @@
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useAuth } from '@/lib/auth-provider';
-import { fetchAllCourses, weeks, type CourseDaySummary } from '@/lib/course-data';
-import { CheckCircle2, Circle, Flame, Calendar } from 'lucide-react';
+import { fetchAllCourses, weeks, isDayUnlocked, type CourseDaySummary } from '@/lib/course-data';
+import { CheckCircle2, Circle, Flame, Calendar, Lock } from 'lucide-react';
 
 export default function CheckInPage() {
   const router = useRouter();
@@ -42,6 +42,8 @@ export default function CheckInPage() {
 
   const handleCheckIn = async (day: number) => {
     if (!user || checkedInDays.has(day)) return;
+    // 前端解锁校验
+    if (!isDayUnlocked(day, checkedInDays)) return;
     const course = getCourseForDay(day);
     const res = await fetch('/api/checkins', {
       method: 'POST',
@@ -50,6 +52,9 @@ export default function CheckInPage() {
     });
     if (res.ok) {
       setCheckedInDays(prev => new Set([...prev, day]));
+    } else if (res.status === 403) {
+      const data = await res.json();
+      alert(data.error || '请先完成前一天的打卡');
     }
   };
 
@@ -105,21 +110,39 @@ export default function CheckInPage() {
               const day = (week.week_number - 1) * 7 + i + 1;
               const isChecked = checkedInDays.has(day);
               const isCurrent = day === currentDay;
+              const isUnlocked = isDayUnlocked(day, checkedInDays);
+              const isLocked = !isChecked && !isUnlocked;
               return (
-                <button
-                  key={day}
-                  onClick={() => !isChecked && handleCheckIn(day)}
-                  className={`aspect-square rounded-lg flex flex-col items-center justify-center text-xs transition-all ${
-                    isChecked
-                      ? 'bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-400 border-2 border-green-300 dark:border-green-700'
-                      : isCurrent
-                        ? 'bg-blue-50 dark:bg-blue-900/20 text-blue-600 dark:text-blue-400 border-2 border-blue-300 dark:border-blue-600 border-dashed'
-                        : 'bg-slate-50 dark:bg-slate-700/50 text-slate-400 dark:text-slate-500 border border-slate-200 dark:border-slate-600 hover:bg-slate-100 dark:hover:bg-slate-700'
-                  }`}
-                >
-                  {isChecked ? <CheckCircle2 className="w-4 h-4 mb-0.5" /> : <Circle className="w-4 h-4 mb-0.5" />}
-                  <span className="font-medium">D{day}</span>
-                </button>
+                <div key={day} className="relative group">
+                  <button
+                    onClick={() => !isChecked && !isLocked && handleCheckIn(day)}
+                    disabled={isLocked}
+                    className={`aspect-square w-full rounded-lg flex flex-col items-center justify-center text-xs transition-all ${
+                      isChecked
+                        ? 'bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-400 border-2 border-green-300 dark:border-green-700'
+                        : isLocked
+                          ? 'bg-slate-100 dark:bg-slate-800 text-slate-300 dark:text-slate-600 border border-slate-200 dark:border-slate-700 cursor-not-allowed'
+                          : isCurrent
+                            ? 'bg-blue-50 dark:bg-blue-900/20 text-blue-600 dark:text-blue-400 border-2 border-blue-300 dark:border-blue-600 border-dashed'
+                            : 'bg-slate-50 dark:bg-slate-700/50 text-slate-400 dark:text-slate-500 border border-slate-200 dark:border-slate-600 hover:bg-slate-100 dark:hover:bg-slate-700'
+                    }`}
+                  >
+                    {isLocked ? (
+                      <Lock className="w-4 h-4 mb-0.5" />
+                    ) : isChecked ? (
+                      <CheckCircle2 className="w-4 h-4 mb-0.5" />
+                    ) : (
+                      <Circle className="w-4 h-4 mb-0.5" />
+                    )}
+                    <span className="font-medium">D{day}</span>
+                  </button>
+                  {/* Tooltip for locked days */}
+                  {isLocked && (
+                    <div className="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 px-2 py-1 bg-slate-800 dark:bg-slate-700 text-white text-xs rounded opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none whitespace-nowrap z-10">
+                      请先完成第 {day - 1} 天打卡
+                    </div>
+                  )}
+                </div>
               );
             })}
           </div>
