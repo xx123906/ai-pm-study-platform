@@ -1,0 +1,506 @@
+[
+  {
+    "day": 1,
+    "week": 1,
+    "title": "产品经理认知与思维方式",
+    "review_len": 25,
+    "lesson_len": 2433,
+    "practice_len": 685,
+    "quiz_len": 1033
+  },
+  {
+    "day": 2,
+    "week": 1,
+    "title": "用户研究与需求挖掘",
+    "review_len": 151,
+    "lesson_len": 3471,
+    "practice_len": 874,
+    "quiz_len": 1312
+  },
+  {
+    "day": 3,
+    "week": 1,
+    "title": "需求分析与优先级排序",
+    "review_len": 135,
+    "lesson_len": 4548,
+    "practice_len": 849,
+    "quiz_len": 1624
+  },
+  {
+    "day": 4,
+    "week": 1,
+    "title": "产品设计与流程梳理",
+    "review_len": 143,
+    "lesson_len": 5039,
+    "practice_len": 966,
+    "quiz_len": 1196
+  },
+  {
+    "day": 5,
+    "week": 1,
+    "title": "PRD撰写实战",
+    "review_len": 137,
+    "lesson_len": 3921,
+    "practice_len": 1042,
+    "quiz_len": 1255
+  },
+  {
+    "day": 6,
+    "week": 1,
+    "title": "项目管理基础",
+    "review_len": 121,
+    "lesson_len": 4293,
+    "practice_len": 1141,
+    "quiz_len": 1478
+  },
+  {
+    "day": 7,
+    "week": 1,
+    "title": "第1周总结 + 周考",
+    "review_len": 1979,
+    "lesson_len": 1445,
+    "practice_len": 1151,
+    "quiz_len": 288
+  },
+  {
+    "day": 8,
+    "week": 2,
+    "title": "AI与大模型基础认知",
+    "review_len": 120,
+    "lesson_len": 4015,
+    "practice_len": 871,
+    "quiz_len": 1653
+  },
+  {
+    "day": 9,
+    "week": 2,
+    "title": "大模型工作原理（上）——Token与参数",
+    "review_len": 129,
+    "lesson_len": 4424,
+    "practice_len": 1100,
+    "quiz_len": 1628
+  },
+  {
+    "day": 10,
+    "week": 2,
+    "title": "大模型工作原理（下）——Transformer与注意力",
+    "review_len": 120,
+    "lesson_len": 3730,
+    "practice_len": 702,
+    "quiz_len": 1667
+  },
+  {
+    "day": 11,
+    "week": 2,
+    "title": "机器学习基础概念",
+    "review_len": 117,
+    "lesson_len": 3776,
+    "practice_len": 1211,
+    "quiz_len": 1565
+  },
+  {
+    "day": 12,
+    "week": 2,
+    "title": "NLP与CV基础",
+    "review_len": 118,
+    "lesson_len": 3919,
+    "practice_len": 1043,
+    "quiz_len": 1508
+  },
+  {
+    "day": 13,
+    "week": 2,
+    "title": "AI产品 vs 传统产品",
+    "review_len": 120,
+    "lesson_len": 3599,
+    "practice_len": 1019,
+    "quiz_len": 1755
+  },
+  {
+    "day": 14,
+    "week": 2,
+    "title": "第2周总结 + 周考",
+    "review_len": 2260,
+    "lesson_len": 1685,
+    "practice_len": 1310,
+    "quiz_len": 304
+  },
+  {
+    "day": 15,
+    "week": 3,
+    "title": "Prompt基础与四大原则",
+    "review_len": 151,
+    "lesson_len": 3450,
+    "practice_len": 833,
+    "quiz_len": 1671
+  },
+  {
+    "day": 16,
+    "week": 3,
+    "title": "结构化Prompt框架",
+    "review_len": 122,
+    "lesson_len": 3581,
+    "practice_len": 786,
+    "quiz_len": 1680
+  },
+  {
+    "day": 17,
+    "week": 3,
+    "title": "Few-shot与示例学习",
+    "review_len": 133,
+    "lesson_len": 3362,
+    "practice_len": 999,
+    "quiz_len": 1774
+  },
+  {
+    "day": 18,
+    "week": 3,
+    "title": "思维链（CoT）与推理优化",
+    "review_len": 147,
+    "lesson_len": 3447,
+    "practice_len": 1126,
+    "quiz_len": 1812
+  },
+  {
+    "day": 19,
+    "week": 3,
+    "title": "输出格式与边界控制",
+    "review_len": 118,
+    "lesson_len": 4451,
+    "practice_len": 1175,
+    "quiz_len": 1736
+  },
+  {
+    "day": 20,
+    "week": 3,
+    "title": "Prompt工程化与管理",
+    "review_len": 149,
+    "lesson_len": 4184,
+    "practice_len": 1004,
+    "quiz_len": 1907
+  },
+  {
+    "day": 21,
+    "week": 3,
+    "title": "第3周总结 + 周考",
+    "review_len": 2591,
+    "lesson_len": 1341,
+    "practice_len": 1007,
+    "quiz_len": 519
+  },
+  {
+    "day": 22,
+    "week": 4,
+    "title": "RAG基础概念",
+    "review_len": 626,
+    "lesson_len": 2927,
+    "practice_len": 800,
+    "quiz_len": 1391
+  },
+  {
+    "day": 23,
+    "week": 4,
+    "title": "RAG工作流程",
+    "review_len": 394,
+    "lesson_len": 4235,
+    "practice_len": 2064,
+    "quiz_len": 1824
+  },
+  {
+    "day": 24,
+    "week": 4,
+    "title": "向量数据库与Embedding",
+    "review_len": 446,
+    "lesson_len": 4171,
+    "practice_len": 965,
+    "quiz_len": 1569
+  },
+  {
+    "day": 25,
+    "week": 4,
+    "title": "RAG效果优化",
+    "review_len": 438,
+    "lesson_len": 4729,
+    "practice_len": 1902,
+    "quiz_len": 1911
+  },
+  {
+    "day": 26,
+    "week": 4,
+    "title": "知识库产品设计",
+    "review_len": 400,
+    "lesson_len": 4789,
+    "practice_len": 2546,
+    "quiz_len": 1879
+  },
+  {
+    "day": 27,
+    "week": 4,
+    "title": "Dify/Coze实战（上）——搭建知识库问答Bot",
+    "review_len": 295,
+    "lesson_len": 1541,
+    "practice_len": 828,
+    "quiz_len": 2398
+  },
+  {
+    "day": 28,
+    "week": 4,
+    "title": "第4周总结 + 周考",
+    "review_len": 0,
+    "lesson_len": 0,
+    "practice_len": 0,
+    "quiz_len": 594
+  },
+  {
+    "day": 29,
+    "week": 5,
+    "title": "Agent基础认知",
+    "review_len": 405,
+    "lesson_len": 5082,
+    "practice_len": 1098,
+    "quiz_len": 2034
+  },
+  {
+    "day": 30,
+    "week": 5,
+    "title": "Agent落地七步法",
+    "review_len": 407,
+    "lesson_len": 4928,
+    "practice_len": 3476,
+    "quiz_len": 2176
+  },
+  {
+    "day": 31,
+    "week": 5,
+    "title": "任务拆解与工作流设计",
+    "review_len": 389,
+    "lesson_len": 4486,
+    "practice_len": 3116,
+    "quiz_len": 2441
+  },
+  {
+    "day": 32,
+    "week": 5,
+    "title": "工具调用与Function Calling",
+    "review_len": 357,
+    "lesson_len": 5160,
+    "practice_len": 5480,
+    "quiz_len": 2390
+  },
+  {
+    "day": 33,
+    "week": 5,
+    "title": "人机协作设计",
+    "review_len": 374,
+    "lesson_len": 4635,
+    "practice_len": 3928,
+    "quiz_len": 2698
+  },
+  {
+    "day": 34,
+    "week": 5,
+    "title": "Dify/Coze实战（下）——搭建工作流Agent",
+    "review_len": 368,
+    "lesson_len": 3129,
+    "practice_len": 2176,
+    "quiz_len": 2469
+  },
+  {
+    "day": 35,
+    "week": 5,
+    "title": "第5周总结 + 周考",
+    "review_len": 0,
+    "lesson_len": 0,
+    "practice_len": 0,
+    "quiz_len": 570
+  },
+  {
+    "day": 36,
+    "week": 6,
+    "title": "AI产品指标体系",
+    "review_len": 360,
+    "lesson_len": 4255,
+    "practice_len": 2729,
+    "quiz_len": 2421
+  },
+  {
+    "day": 37,
+    "week": 6,
+    "title": "评测闭环五步法",
+    "review_len": 311,
+    "lesson_len": 4070,
+    "practice_len": 3547,
+    "quiz_len": 2706
+  },
+  {
+    "day": 38,
+    "week": 6,
+    "title": "评测集设计",
+    "review_len": 371,
+    "lesson_len": 4314,
+    "practice_len": 3938,
+    "quiz_len": 2466
+  },
+  {
+    "day": 39,
+    "week": 6,
+    "title": "Bad Case分析",
+    "review_len": 376,
+    "lesson_len": 4881,
+    "practice_len": 2588,
+    "quiz_len": 2647
+  },
+  {
+    "day": 40,
+    "week": 6,
+    "title": "数据飞轮设计",
+    "review_len": 357,
+    "lesson_len": 4900,
+    "practice_len": 4344,
+    "quiz_len": 2636
+  },
+  {
+    "day": 41,
+    "week": 6,
+    "title": "A/B测试与实验设计",
+    "review_len": 387,
+    "lesson_len": 4781,
+    "practice_len": 3825,
+    "quiz_len": 2675
+  },
+  {
+    "day": 42,
+    "week": 6,
+    "title": "第6周总结 + 周考",
+    "review_len": 0,
+    "lesson_len": 0,
+    "practice_len": 0,
+    "quiz_len": 591
+  },
+  {
+    "day": 43,
+    "week": 7,
+    "title": "项目立项与需求分析",
+    "review_len": 341,
+    "lesson_len": 3769,
+    "practice_len": 4145,
+    "quiz_len": 2150
+  },
+  {
+    "day": 44,
+    "week": 7,
+    "title": "产品方案设计",
+    "review_len": 325,
+    "lesson_len": 6223,
+    "practice_len": 9954,
+    "quiz_len": 2551
+  },
+  {
+    "day": 45,
+    "week": 7,
+    "title": "AI方案设计（技术选型+Prompt+RAG+Agent）",
+    "review_len": 732,
+    "lesson_len": 6904,
+    "practice_len": 1799,
+    "quiz_len": 1814
+  },
+  {
+    "day": 46,
+    "week": 7,
+    "title": "评估方案设计",
+    "review_len": 670,
+    "lesson_len": 4646,
+    "practice_len": 2574,
+    "quiz_len": 1880
+  },
+  {
+    "day": 47,
+    "week": 7,
+    "title": "低代码平台搭建实战（Dify/Coze）",
+    "review_len": 477,
+    "lesson_len": 4193,
+    "practice_len": 2754,
+    "quiz_len": 2432
+  },
+  {
+    "day": 48,
+    "week": 7,
+    "title": "项目复盘与优化",
+    "review_len": 590,
+    "lesson_len": 5508,
+    "practice_len": 2555,
+    "quiz_len": 2042
+  },
+  {
+    "day": 49,
+    "week": 7,
+    "title": "第7周周总结 + 项目评审",
+    "review_len": 0,
+    "lesson_len": 0,
+    "practice_len": 0,
+    "quiz_len": 864
+  },
+  {
+    "day": 50,
+    "week": 8,
+    "title": "简历优化——打造AI产品经理满分简历",
+    "review_len": 539,
+    "lesson_len": 4562,
+    "practice_len": 1526,
+    "quiz_len": 1949
+  },
+  {
+    "day": 51,
+    "week": 8,
+    "title": "面试题型全解析（上）——产品基础+AI认知",
+    "review_len": 552,
+    "lesson_len": 7729,
+    "practice_len": 848,
+    "quiz_len": 2106
+  },
+  {
+    "day": 52,
+    "week": 8,
+    "title": "面试题型全解析（下）——产品设计+情景题+反问",
+    "review_len": 587,
+    "lesson_len": 6565,
+    "practice_len": 1098,
+    "quiz_len": 2190
+  },
+  {
+    "day": 53,
+    "week": 8,
+    "title": "项目讲解打磨——把你的项目讲出花来",
+    "review_len": 597,
+    "lesson_len": 5506,
+    "practice_len": 3087,
+    "quiz_len": 2562
+  },
+  {
+    "day": 54,
+    "week": 8,
+    "title": "第一轮模拟面试",
+    "review_len": 533,
+    "lesson_len": 1825,
+    "practice_len": 4995,
+    "quiz_len": 1322
+  },
+  {
+    "day": 55,
+    "week": 8,
+    "title": "查漏补缺——薄弱环节专项突破",
+    "review_len": 518,
+    "lesson_len": 5436,
+    "practice_len": 2482,
+    "quiz_len": 1501
+  },
+  {
+    "day": 56,
+    "week": 8,
+    "title": "最终模拟面试 + 心态调整 + 8周总结",
+    "review_len": 396,
+    "lesson_len": 3559,
+    "practice_len": 0,
+    "quiz_len": 1055
+  }
+]
