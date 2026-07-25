@@ -98,49 +98,82 @@ export function parseQuizContent(markdown: string): ParsedQuiz {
 }
 
 /**
- * Parse multiple choice questions from markdown
- * Format: 
- *   1. Question text
- *      - A. Option A
- *      - B. Option B
- *      - C. Option C
- *      - D. Option D
+ * Parse multiple choice questions using line-by-line approach
+ * This is more robust than regex-based parsing
  */
 function parseChoiceQuestions(section: string): ChoiceQuestion[] {
   const questions: ChoiceQuestion[] = [];
+  const lines = section.split('\n');
   
-  // Match pattern: number. question text followed by options
-  // The question starts with a number and period, options start with "- A." etc.
-  const questionRegex = /(?:^|\n)\s*(\d+)\.\s+(.+?)(?=\n\s*-\s*A\.)/g;
+  let currentQuestion: ChoiceQuestion | null = null;
+  let inOptions = false;
   
-  let match;
-  while ((match = questionRegex.exec(section)) !== null) {
-    const id = parseInt(match[1]);
-    const questionText = match[2].replace(/\*\*/g, '').trim();
+  // Regex patterns
+  const questionStartRegex = /^\s*(\d+)\.\s+(.+)/;
+  const optionRegex = /^\s*-\s*([A-D])\.\s*(.+)/;
+  const shortAnswerMarkerRegex = /简答题|论述题|案例分析题|实操题|理论题/;
+  
+  for (let i = 0; i < lines.length; i++) {
+    const line = lines[i];
+    const trimmedLine = line.trim();
     
-    // Find options after this match
-    const afterQuestion = section.substring(match.index + match[0].length);
-    const optionRegex = /-\s*([A-D])\.\s*([\s\S]+?)(?=\n\s*-\s*[A-D]\.|$)/g;
-    
-    const options: { label: string; text: string }[] = [];
-    let optMatch;
-    while ((optMatch = optionRegex.exec(afterQuestion)) !== null) {
-      // Stop if we hit another question number
-      if (optMatch.index > 500) break; // Options should be close to the question
-      options.push({
-        label: optMatch[1],
-        text: optMatch[2].replace(/\*\*/g, '').trim(),
-      });
+    // Skip empty lines and section headers
+    if (!trimmedLine || trimmedLine.startsWith('#') || trimmedLine.startsWith('**一、') || trimmedLine.startsWith('---')) {
+      continue;
     }
     
-    if (options.length >= 2) { // At least 2 options to be a valid choice question
-      questions.push({
+    // Check if we hit the short answer section
+    if (shortAnswerMarkerRegex.test(trimmedLine)) {
+      // Save current question if exists
+      if (currentQuestion && currentQuestion.options.length >= 2) {
+        questions.push(currentQuestion);
+      }
+      currentQuestion = null;
+      inOptions = false;
+      continue;
+    }
+    
+    // Check if this is a new question
+    const questionMatch = line.match(questionStartRegex);
+    if (questionMatch) {
+      // Save previous question if exists
+      if (currentQuestion && currentQuestion.options.length >= 2) {
+        questions.push(currentQuestion);
+      }
+      
+      const id = parseInt(questionMatch[1]);
+      const questionText = questionMatch[2].replace(/\*\*/g, '').trim();
+      
+      currentQuestion = {
         type: 'choice',
         id,
         question: questionText,
-        options,
-      });
+        options: [],
+      };
+      inOptions = false;
+      continue;
     }
+    
+    // Check if this is an option
+    const optionMatch = line.match(optionRegex);
+    if (optionMatch && currentQuestion) {
+      const label = optionMatch[1];
+      const text = optionMatch[2].replace(/\*\*/g, '').trim();
+      currentQuestion.options.push({ label, text });
+      inOptions = true;
+      continue;
+    }
+    
+    // If we're in options and hit a non-option line, we might be done with this question
+    if (inOptions && trimmedLine && !trimmedLine.startsWith('-')) {
+      // This could be the start of a new question or something else
+      // The next iteration will handle it
+    }
+  }
+  
+  // Don't forget the last question
+  if (currentQuestion && currentQuestion.options.length >= 2) {
+    questions.push(currentQuestion);
   }
   
   return questions;
@@ -207,41 +240,45 @@ function parseShortQuestions(section: string): ShortQuestion[] {
     });
   }
   
-  // Re-number short questions to avoid ID conflicts with choice questions
-  // We'll use a separate numbering scheme
   return questions;
 }
 
 /**
  * Parse answers section
- * Format:
- *   1. **C** —— explanation
- *   or
- *   1. **答题要点**：explanation
  */
 function parseAnswers(section: string): QuizAnswer[] {
   const answers: QuizAnswer[] = [];
+  
   if (!section) return answers;
   
-  // Parse choice answers: "1. **C** —— explanation" or "1. C —— explanation"
-  const choiceAnswerRegex = /(\d+)\.\s*\*?([A-D])\*?\s*[—\-]+\s*([\s\S]+?)(?=\n\d+\.|$)/g;
+  // Parse choice answers: "1. **A** —— explanation" or "1. **A** - explanation"
+  const choiceAnswerRegex = /(\d+)\.\s*\*\*([A-D])\*\*\s*[——\-]+\s*([\s\S]+?)(?=\d+\.\s*\*\*[A-D]\*\*|$)/g;
   let match;
+  
   while ((match = choiceAnswerRegex.exec(section)) !== null) {
+    const questionId = parseInt(match[1]);
+    const correctAnswer = match[2];
+    const explanation = match[3].replace(/\*\*/g, '').trim();
+    
     answers.push({
-      questionId: parseInt(match[1]),
+      questionId,
       type: 'choice',
-      correctAnswer: match[2],
-      explanation: match[3].replace(/\*\*/g, '').trim(),
+      correctAnswer,
+      explanation,
     });
   }
   
-  // Parse short answer explanations: "1. **答题要点**：explanation"
-  const shortAnswerRegex = /(\d+)\.\s*\*?\s*(?:答题要点|参考答案|参考思路|参考答题)[：:]\s*\*?\s*([\s\S]+?)(?=\n\d+\.|$)/g;
+  // Parse short answers: "1. **答题要点**：explanation" or "1. **参考答案**：explanation"
+  const shortAnswerRegex = /(\d+)\.\s*\*\*(?:答题要点|参考答案|参考思路)[^*]*\*\*[：:]\s*([\s\S]+?)(?=\d+\.\s*\*\*(?:答题要点|参考答案|参考思路)|$)/g;
+  
   while ((match = shortAnswerRegex.exec(section)) !== null) {
+    const questionId = parseInt(match[1]);
+    const explanation = match[2].replace(/\*\*/g, '').trim();
+    
     answers.push({
-      questionId: parseInt(match[1]),
+      questionId,
       type: 'short',
-      explanation: match[2].replace(/\*\*/g, '').trim(),
+      explanation,
     });
   }
   
