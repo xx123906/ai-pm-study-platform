@@ -8,6 +8,7 @@ import { ArrowLeft, ArrowRight, CheckCircle2, Clock, BookOpen, FileText, PenTool
 import Link from 'next/link';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
+import QuizPlayer from '@/components/quiz-player';
 
 export default function CourseDetailPage() {
   const router = useRouter();
@@ -169,23 +170,11 @@ export default function CourseDetailPage() {
         )}
 
         {activeTab === 'quiz' && (
-          <div className="space-y-6">
-            {/* Quiz Questions */}
-            {course.quiz && (
-              <div className="prose dark:prose-invert max-w-none prose-sm">
-                <ReactMarkdown remarkPlugins={[remarkGfm]}>{course.quiz}</ReactMarkdown>
-              </div>
-            )}
-            {/* Quiz Answers */}
-            {course.quiz_answers && (
-              <div className="mt-6 border-t border-slate-200 dark:border-slate-700 pt-6">
-                <h3 className="text-lg font-semibold text-slate-900 dark:text-white mb-3">答案与解析</h3>
-                <div className="prose dark:prose-invert max-w-none prose-sm">
-                  <ReactMarkdown remarkPlugins={[remarkGfm]}>{course.quiz_answers}</ReactMarkdown>
-                </div>
-              </div>
-            )}
-          </div>
+          <QuizPlayer
+            content={course.quiz || ''}
+            dayNumber={course.day_number}
+            weekNumber={course.week_number}
+          />
         )}
 
         {activeTab === 'notes' && (
