@@ -13,6 +13,7 @@ export default function CheckInPage() {
   const [streak, setStreak] = useState(0);
   const [allCourses, setAllCourses] = useState<CourseDaySummary[]>([]);
   const [coursesLoading, setCoursesLoading] = useState(true);
+  const [checkedInToday, setCheckedInToday] = useState(false);
 
   useEffect(() => {
     if (!isLoading && !user) { router.push('/login'); return; }
@@ -27,6 +28,7 @@ export default function CheckInPage() {
           const days = new Set<number>(data.checkIns?.map((c: { day_number: number }) => c.day_number) || []);
           setCheckedInDays(days);
           setStreak(data.profile?.current_streak || 0);
+          setCheckedInToday(data.checkedInToday || false);
         });
     }
   }, [user, isLoading, router]);
@@ -44,6 +46,11 @@ export default function CheckInPage() {
     if (!user || checkedInDays.has(day)) return;
     // 前端解锁校验
     if (!isDayUnlocked(day, checkedInDays)) return;
+    // 前端每日限制校验
+    if (checkedInToday) {
+      alert('今天已经打过卡啦，明天再来继续学习吧～');
+      return;
+    }
     const course = getCourseForDay(day);
     const res = await fetch('/api/checkins', {
       method: 'POST',
@@ -52,9 +59,13 @@ export default function CheckInPage() {
     });
     if (res.ok) {
       setCheckedInDays(prev => new Set([...prev, day]));
+      setCheckedInToday(true);
     } else if (res.status === 403) {
       const data = await res.json();
       alert(data.error || '请先完成前一天的打卡');
+      if (data.checkedInToday) {
+        setCheckedInToday(true);
+      }
     }
   };
 
@@ -111,12 +122,14 @@ export default function CheckInPage() {
               const isChecked = checkedInDays.has(day);
               const isCurrent = day === currentDay;
               const isUnlocked = isDayUnlocked(day, checkedInDays);
-              const isLocked = !isChecked && !isUnlocked;
+              // 今天已打卡时，下一天显示为"明天解锁"
+              const isTomorrowLocked = checkedInToday && day === currentDay + 1 && !isChecked;
+              const isLocked = (!isChecked && !isUnlocked) || isTomorrowLocked;
               return (
                 <div key={day} className="relative group">
                   <button
                     onClick={() => !isChecked && !isLocked && handleCheckIn(day)}
-                    disabled={isLocked}
+                    disabled={isLocked || (checkedInToday && !isChecked && isCurrent)}
                     className={`aspect-square w-full rounded-lg flex flex-col items-center justify-center text-xs transition-all ${
                       isChecked
                         ? 'bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-400 border-2 border-green-300 dark:border-green-700'
@@ -139,7 +152,13 @@ export default function CheckInPage() {
                   {/* Tooltip for locked days */}
                   {isLocked && (
                     <div className="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 px-2 py-1 bg-slate-800 dark:bg-slate-700 text-white text-xs rounded opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none whitespace-nowrap z-10">
-                      请先完成第 {day - 1} 天打卡
+                      {isTomorrowLocked ? '明天解锁' : `请先完成第 ${day - 1} 天打卡`}
+                    </div>
+                  )}
+                  {/* Tooltip for current day when already checked in today */}
+                  {checkedInToday && !isChecked && isCurrent && !isLocked && (
+                    <div className="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 px-2 py-1 bg-slate-800 dark:bg-slate-700 text-white text-xs rounded opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none whitespace-nowrap z-10">
+                      今天已打卡，明天继续
                     </div>
                   )}
                 </div>

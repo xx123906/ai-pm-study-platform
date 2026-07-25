@@ -1,6 +1,44 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { getSupabaseClient } from '@/storage/database/supabase-client';
 
+// 获取 Asia/Shanghai 时区的今天日期 (YYYY-MM-DD)
+function getTodayInShanghai(): string {
+  const now = new Date();
+  // 转换为上海时区 (UTC+8)
+  const shanghaiOffset = 8 * 60; // 分钟
+  const utcMinutes = now.getUTCHours() * 60 + now.getUTCMinutes();
+  const shanghaiMinutes = utcMinutes + shanghaiOffset;
+  
+  // 处理跨天情况
+  let date = now.getUTCDate();
+  let month = now.getUTCMonth();
+  let year = now.getUTCFullYear();
+  
+  if (shanghaiMinutes >= 24 * 60) {
+    date += 1;
+    if (date > new Date(year, month + 1, 0).getDate()) {
+      date = 1;
+      month += 1;
+      if (month > 11) {
+        month = 0;
+        year += 1;
+      }
+    }
+  }
+  
+  return `${year}-${String(month + 1).padStart(2, '0')}-${String(date).padStart(2, '0')}`;
+}
+
+// 检查时间戳是否在今天（上海时区）
+function isTodayInShanghai(timestamp: string): boolean {
+  const today = getTodayInShanghai();
+  const date = new Date(timestamp);
+  // 转换为上海时区
+  const shanghaiTime = new Date(date.getTime() + 8 * 60 * 60 * 1000);
+  const dateStr = `${shanghaiTime.getUTCFullYear()}-${String(shanghaiTime.getUTCMonth() + 1).padStart(2, '0')}-${String(shanghaiTime.getUTCDate()).padStart(2, '0')}`;
+  return dateStr === today;
+}
+
 export async function GET(request: NextRequest) {
   const token = request.headers.get('x-session');
   if (!token) return NextResponse.json({ error: '未登录' }, { status: 401 });
@@ -27,7 +65,10 @@ export async function GET(request: NextRequest) {
     .eq('user_id', user.id)
     .maybeSingle();
 
-  return NextResponse.json({ checkIns: checkIns || [], profile });
+  // Check if user has already checked in today (Shanghai timezone)
+  const checkedInToday = checkIns?.some(c => c.completed_at && isTodayInShanghai(c.completed_at)) || false;
+
+  return NextResponse.json({ checkIns: checkIns || [], profile, checkedInToday });
 }
 
 export async function POST(request: NextRequest) {
@@ -61,6 +102,23 @@ export async function POST(request: NextRequest) {
         { status: 403 }
       );
     }
+  }
+
+  // === 每日打卡限制校验 ===
+  // 检查用户今天是否已经打过卡（按 Asia/Shanghai 时区自然日计算）
+  const { data: todayCheckIns } = await adminClient
+    .from('check_ins')
+    .select('completed_at')
+    .eq('user_id', user.id)
+    .gte('completed_at', new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString());
+
+  const hasCheckedInToday = todayCheckIns?.some(c => c.completed_at && isTodayInShanghai(c.completed_at)) || false;
+
+  if (hasCheckedInToday) {
+    return NextResponse.json(
+      { error: '今天已经打过卡啦，明天再来继续学习吧～', checkedInToday: true },
+      { status: 403 }
+    );
   }
 
   const week_number = Math.ceil(day_number / 7);

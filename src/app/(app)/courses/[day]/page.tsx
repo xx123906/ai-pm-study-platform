@@ -24,6 +24,7 @@ export default function CourseDetailPage() {
   const [activeTab, setActiveTab] = useState<'lecture' | 'practice' | 'quiz' | 'notes'>('lecture');
   const [noteContent, setNoteContent] = useState('');
   const [expandedSections, setExpandedSections] = useState<Record<string, boolean>>({ review: true, lecture: true, practice: false });
+  const [checkedInToday, setCheckedInToday] = useState(false);
 
   useEffect(() => {
     if (!isLoading && !user) { router.push('/login'); return; }
@@ -41,6 +42,7 @@ export default function CourseDetailPage() {
           const maxDay = getMaxUnlockedDay(days);
           setMaxUnlockedDay(maxDay);
           setIsUnlocked(isDayUnlocked(dayNumber, days));
+          setCheckedInToday(data.checkedInToday || false);
         });
       fetch(`/api/notes?day_number=${dayNumber}`, { headers: { 'x-session': session?.access_token || '' } })
         .then(r => r.json())
@@ -94,12 +96,25 @@ export default function CourseDetailPage() {
 
   const handleCheckIn = async () => {
     if (!user) return;
+    if (checkedInToday) {
+      alert('今天已经打过卡啦，明天再来继续学习吧～');
+      return;
+    }
     const res = await fetch('/api/checkins', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', 'x-session': session?.access_token || '' },
       body: JSON.stringify({ day_number: dayNumber, study_minutes: course.estimated_minutes }),
     });
-    if (res.ok) setIsCheckedIn(true);
+    if (res.ok) {
+      setIsCheckedIn(true);
+      setCheckedInToday(true);
+    } else if (res.status === 403) {
+      const data = await res.json();
+      alert(data.error || '打卡失败');
+      if (data.checkedInToday) {
+        setCheckedInToday(true);
+      }
+    }
   };
 
   const handleSaveNote = async () => {
@@ -236,12 +251,18 @@ export default function CourseDetailPage() {
 
       {/* Check-in Button */}
       {!isCheckedIn && (
-        <button
-          onClick={handleCheckIn}
-          className="w-full py-3 rounded-xl bg-gradient-to-r from-green-500 to-emerald-600 hover:from-green-600 hover:to-emerald-700 text-white font-bold text-lg transition-all shadow-lg shadow-green-500/25"
-        >
-          完成今日学习，打卡签到
-        </button>
+        checkedInToday ? (
+          <div className="w-full py-3 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400 font-medium text-lg text-center">
+            🌙 今天已打卡，明天继续学习吧
+          </div>
+        ) : (
+          <button
+            onClick={handleCheckIn}
+            className="w-full py-3 rounded-xl bg-gradient-to-r from-green-500 to-emerald-600 hover:from-green-600 hover:to-emerald-700 text-white font-bold text-lg transition-all shadow-lg shadow-green-500/25"
+          >
+            完成今日学习，打卡签到
+          </button>
+        )
       )}
 
       {/* Week Info */}
