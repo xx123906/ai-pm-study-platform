@@ -53,3 +53,36 @@ export async function fetchCourseDay(dayNumber: number): Promise<CourseDay | nul
 export function getWeekCoursesFromList(courses: CourseDaySummary[], weekNumber: number): CourseDaySummary[] {
   return courses.filter(c => c.week_number === weekNumber);
 }
+
+/**
+ * 计算用户当前解锁的最大天数
+ * 规则：Day 1 默认解锁，完成前一天的打卡后解锁下一天
+ * @param checkedInDays 用户已打卡的天数集合
+ * @returns 当前解锁的最大天数（1-56）
+ */
+export function getMaxUnlockedDay(checkedInDays: Set<number>): number {
+  // Day 1 默认解锁
+  let maxUnlocked = 1;
+
+  // 按顺序检查每一天，如果前一天已打卡，则当天解锁
+  for (let day = 2; day <= 56; day++) {
+    if (checkedInDays.has(day - 1)) {
+      maxUnlocked = day;
+    } else {
+      // 如果前一天没打卡，后面的都不解锁
+      break;
+    }
+  }
+
+  return maxUnlocked;
+}
+
+/**
+ * 检查某一天是否已解锁
+ * @param dayNumber 要检查的天数
+ * @param checkedInDays 用户已打卡的天数集合
+ * @returns 是否已解锁
+ */
+export function isDayUnlocked(dayNumber: number, checkedInDays: Set<number>): boolean {
+  return dayNumber <= getMaxUnlockedDay(checkedInDays);
+}

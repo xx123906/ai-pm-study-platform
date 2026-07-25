@@ -3,8 +3,8 @@
 import { useEffect, useState } from 'react';
 import { useRouter, useParams } from 'next/navigation';
 import { useAuth } from '@/lib/auth-provider';
-import { fetchCourseDay, weeks, type CourseDay } from '@/lib/course-data';
-import { ArrowLeft, ArrowRight, CheckCircle2, Clock, BookOpen, FileText, PenTool, HelpCircle, ChevronDown, ChevronUp } from 'lucide-react';
+import { fetchCourseDay, weeks, isDayUnlocked, getMaxUnlockedDay, type CourseDay } from '@/lib/course-data';
+import { ArrowLeft, ArrowRight, CheckCircle2, Clock, BookOpen, FileText, PenTool, HelpCircle, ChevronDown, ChevronUp, Lock } from 'lucide-react';
 import Link from 'next/link';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
@@ -19,6 +19,8 @@ export default function CourseDetailPage() {
   const [course, setCourse] = useState<CourseDay | null>(null);
   const [courseLoading, setCourseLoading] = useState(true);
   const [isCheckedIn, setIsCheckedIn] = useState(false);
+  const [isUnlocked, setIsUnlocked] = useState(true);
+  const [maxUnlockedDay, setMaxUnlockedDay] = useState(1);
   const [activeTab, setActiveTab] = useState<'lecture' | 'practice' | 'quiz' | 'notes'>('lecture');
   const [noteContent, setNoteContent] = useState('');
   const [expandedSections, setExpandedSections] = useState<Record<string, boolean>>({ review: true, lecture: true, practice: false });
@@ -33,8 +35,12 @@ export default function CourseDetailPage() {
       fetch('/api/checkins', { headers: { 'x-session': session?.access_token || '' } })
         .then(r => r.json())
         .then(data => {
-          const checked = data.checkIns?.some((c: { day_number: number }) => c.day_number === dayNumber);
-          setIsCheckedIn(!!checked);
+          const days = new Set<number>(data.checkIns?.map((c: { day_number: number }) => c.day_number) || []);
+          const checked = days.has(dayNumber);
+          setIsCheckedIn(checked);
+          const maxDay = getMaxUnlockedDay(days);
+          setMaxUnlockedDay(maxDay);
+          setIsUnlocked(isDayUnlocked(dayNumber, days));
         });
       fetch(`/api/notes?day_number=${dayNumber}`, { headers: { 'x-session': session?.access_token || '' } })
         .then(r => r.json())
@@ -48,6 +54,40 @@ export default function CourseDetailPage() {
 
   if (!course) {
     return <div className="text-center py-20"><p className="text-slate-500">课程不存在</p></div>;
+  }
+
+  // Show locked state
+  if (!isUnlocked) {
+    return (
+      <div className="flex flex-col items-center justify-center py-20 px-4">
+        <div className="w-20 h-20 rounded-full bg-slate-100 dark:bg-slate-800 flex items-center justify-center mb-6">
+          <Lock className="w-10 h-10 text-slate-400" />
+        </div>
+        <h2 className="text-2xl font-bold text-slate-900 dark:text-white mb-3">🔒 课程未解锁</h2>
+        <p className="text-slate-500 dark:text-slate-400 text-center max-w-md mb-6">
+          请先完成第 {dayNumber - 1} 天的学习并打卡，解锁后即可学习本节内容
+        </p>
+        <div className="flex gap-3">
+          <Link
+            href="/courses"
+            className="px-6 py-3 bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 rounded-lg font-medium hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors"
+          >
+            返回课程列表
+          </Link>
+          {dayNumber > 1 && (
+            <Link
+              href={`/courses/${dayNumber - 1}`}
+              className="px-6 py-3 bg-blue-600 text-white rounded-lg font-medium hover:bg-blue-700 transition-colors"
+            >
+              去学习第 {dayNumber - 1} 天
+            </Link>
+          )}
+        </div>
+        <div className="mt-8 text-sm text-slate-400">
+          当前进度：已解锁到第 {maxUnlockedDay} 天
+        </div>
+      </div>
+    );
   }
 
   const weekInfo = weeks[course.week_number - 1];
