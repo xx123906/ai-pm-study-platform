@@ -9,6 +9,7 @@ import Link from 'next/link';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import QuizPlayer from '@/components/quiz-player';
+import LearningContent from '@/components/learning-content';
 
 export default function CourseDetailPage() {
   const router = useRouter();
@@ -140,8 +141,8 @@ export default function CourseDetailPage() {
                 昨日复习
               </button>
               {expandedSections.review && (
-                <div className="mt-3 prose dark:prose-invert max-w-none prose-sm">
-                  <ReactMarkdown remarkPlugins={[remarkGfm]}>{course.review_content}</ReactMarkdown>
+                <div className="mt-3">
+                  <LearningContent content={course.review_content} variant="lecture" />
                 </div>
               )}
             </div>
@@ -155,8 +156,8 @@ export default function CourseDetailPage() {
                 新课讲义
               </button>
               {expandedSections.lecture && (
-                <div className="mt-3 prose dark:prose-invert max-w-none prose-sm">
-                  <ReactMarkdown remarkPlugins={[remarkGfm]}>{course.lecture_content}</ReactMarkdown>
+                <div className="mt-3">
+                  <LearningContent content={course.lecture_content} variant="lecture" />
                 </div>
               )}
             </div>
@@ -164,9 +165,7 @@ export default function CourseDetailPage() {
         )}
 
         {activeTab === 'practice' && (
-          <div className="prose dark:prose-invert max-w-none prose-sm">
-            <ReactMarkdown remarkPlugins={[remarkGfm]}>{course.practice_guide}</ReactMarkdown>
-          </div>
+          <LearningContent content={course.practice_guide} variant="practice" />
         )}
 
         {activeTab === 'quiz' && (
