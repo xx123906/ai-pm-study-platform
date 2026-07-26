@@ -148,6 +148,11 @@
   background: #475569;
 }
 
+/* Safe area for mobile bottom nav (iPhone notch) */
+.safe-area-bottom {
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
 /* Heatmap styles */
 .heatmap-cell {
   transition: all 0.15s ease;

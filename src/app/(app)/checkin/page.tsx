@@ -70,33 +70,33 @@ export default function CheckInPage() {
   };
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4 sm:space-y-6">
       <div>
-        <h1 className="text-2xl font-bold text-slate-900 dark:text-white">打卡</h1>
-        <p className="text-slate-500 dark:text-slate-400 mt-1">记录每天的学习进度</p>
+        <h1 className="text-xl sm:text-2xl font-bold text-slate-900 dark:text-white">打卡</h1>
+        <p className="text-sm text-slate-500 dark:text-slate-400 mt-1">记录每天的学习进度</p>
       </div>
 
       {/* Stats Summary */}
-      <div className="grid grid-cols-3 gap-4">
-        <div className="bg-white dark:bg-slate-800 rounded-xl p-4 border border-slate-200 dark:border-slate-700 text-center">
-          <Flame className="w-6 h-6 text-orange-500 mx-auto mb-1" />
-          <p className="text-2xl font-bold text-slate-900 dark:text-white">{streak}</p>
+      <div className="grid grid-cols-3 gap-2 sm:gap-4">
+        <div className="bg-white dark:bg-slate-800 rounded-xl p-3 sm:p-4 border border-slate-200 dark:border-slate-700 text-center">
+          <Flame className="w-5 h-5 sm:w-6 sm:h-6 text-orange-500 mx-auto mb-1" />
+          <p className="text-xl sm:text-2xl font-bold text-slate-900 dark:text-white">{streak}</p>
           <p className="text-xs text-slate-500 dark:text-slate-400">连续打卡</p>
         </div>
-        <div className="bg-white dark:bg-slate-800 rounded-xl p-4 border border-slate-200 dark:border-slate-700 text-center">
-          <CheckCircle2 className="w-6 h-6 text-green-500 mx-auto mb-1" />
-          <p className="text-2xl font-bold text-slate-900 dark:text-white">{checkedInDays.size}</p>
+        <div className="bg-white dark:bg-slate-800 rounded-xl p-3 sm:p-4 border border-slate-200 dark:border-slate-700 text-center">
+          <CheckCircle2 className="w-5 h-5 sm:w-6 sm:h-6 text-green-500 mx-auto mb-1" />
+          <p className="text-xl sm:text-2xl font-bold text-slate-900 dark:text-white">{checkedInDays.size}</p>
           <p className="text-xs text-slate-500 dark:text-slate-400">累计打卡</p>
         </div>
-        <div className="bg-white dark:bg-slate-800 rounded-xl p-4 border border-slate-200 dark:border-slate-700 text-center">
-          <Calendar className="w-6 h-6 text-blue-500 mx-auto mb-1" />
-          <p className="text-2xl font-bold text-slate-900 dark:text-white">{totalProgress}%</p>
+        <div className="bg-white dark:bg-slate-800 rounded-xl p-3 sm:p-4 border border-slate-200 dark:border-slate-700 text-center">
+          <Calendar className="w-5 h-5 sm:w-6 sm:h-6 text-blue-500 mx-auto mb-1" />
+          <p className="text-xl sm:text-2xl font-bold text-slate-900 dark:text-white">{totalProgress}%</p>
           <p className="text-xs text-slate-500 dark:text-slate-400">完成进度</p>
         </div>
       </div>
 
       {/* Progress Bar */}
-      <div className="bg-white dark:bg-slate-800 rounded-xl p-5 border border-slate-200 dark:border-slate-700">
+      <div className="bg-white dark:bg-slate-800 rounded-xl p-4 sm:p-5 border border-slate-200 dark:border-slate-700">
         <div className="flex justify-between text-sm mb-2">
           <span className="text-slate-600 dark:text-slate-400">总体进度</span>
           <span className="font-medium text-slate-900 dark:text-white">{checkedInDays.size}/56 天</span>
@@ -108,15 +108,15 @@ export default function CheckInPage() {
 
       {/* Weekly Grid */}
       {weeks.map((week) => (
-        <div key={week.week_number} className="bg-white dark:bg-slate-800 rounded-xl p-5 border border-slate-200 dark:border-slate-700">
+        <div key={week.week_number} className="bg-white dark:bg-slate-800 rounded-xl p-3 sm:p-5 border border-slate-200 dark:border-slate-700">
           <div className="flex items-center justify-between mb-3">
-            <h3 className="font-semibold text-slate-900 dark:text-white">第{week.week_number}周：{week.title}</h3>
-            <span className="text-sm text-slate-500 dark:text-slate-400">
+            <h3 className="font-semibold text-sm sm:text-base text-slate-900 dark:text-white truncate">第{week.week_number}周：{week.title}</h3>
+            <span className="text-sm text-slate-500 dark:text-slate-400 flex-shrink-0 ml-2">
               {Array.from({ length: 7 }, (_, i) => (week.week_number - 1) * 7 + i + 1)
                 .filter(d => checkedInDays.has(d)).length}/7
             </span>
           </div>
-          <div className="grid grid-cols-7 gap-2">
+          <div className="grid grid-cols-7 gap-1 sm:gap-2">
             {Array.from({ length: 7 }, (_, i) => {
               const day = (week.week_number - 1) * 7 + i + 1;
               const isChecked = checkedInDays.has(day);
@@ -141,13 +141,13 @@ export default function CheckInPage() {
                     }`}
                   >
                     {isLocked ? (
-                      <Lock className="w-4 h-4 mb-0.5" />
+                      <Lock className="w-3 h-3 sm:w-4 sm:h-4 mb-0.5" />
                     ) : isChecked ? (
-                      <CheckCircle2 className="w-4 h-4 mb-0.5" />
+                      <CheckCircle2 className="w-3 h-3 sm:w-4 sm:h-4 mb-0.5" />
                     ) : (
-                      <Circle className="w-4 h-4 mb-0.5" />
+                      <Circle className="w-3 h-3 sm:w-4 sm:h-4 mb-0.5" />
                     )}
-                    <span className="font-medium">D{day}</span>
+                    <span className="font-medium text-xs sm:text-sm">D{day}</span>
                   </button>
                   {/* Tooltip for locked days */}
                   {isLocked && (

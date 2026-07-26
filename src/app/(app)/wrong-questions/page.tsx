@@ -59,14 +59,14 @@ export default function WrongQuestionsPage() {
   }
 
   return (
-    <div className="space-y-6">
-      <div className="flex items-center justify-between">
+    <div className="space-y-4 sm:space-y-6">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-bold text-slate-900 dark:text-white">错题本</h1>
-          <p className="text-slate-500 dark:text-slate-400 mt-1">复习做错的题目，巩固知识</p>
+          <h1 className="text-xl sm:text-2xl font-bold text-slate-900 dark:text-white">错题本</h1>
+          <p className="text-sm text-slate-500 dark:text-slate-400 mt-1">复习做错的题目，巩固知识</p>
         </div>
         <div className="flex items-center gap-2">
-          <span className="px-3 py-1 rounded-full bg-red-100 dark:bg-red-900/30 text-red-600 dark:text-red-400 text-sm font-medium">
+          <span className="px-3 py-1 rounded-full bg-red-100 dark:bg-red-900/30 text-red-600 dark:text-red-400 text-xs sm:text-sm font-medium">
             {unreviewedCount} 题待复习
           </span>
         </div>
@@ -76,7 +76,7 @@ export default function WrongQuestionsPage() {
       <div className="flex gap-2">
         <button
           onClick={() => setFilter('all')}
-          className={`px-4 py-2 rounded-lg text-sm font-medium transition-colors ${
+          className={`px-3 sm:px-4 py-2 rounded-lg text-xs sm:text-sm font-medium transition-colors min-h-[40px] ${
             filter === 'all' ? 'bg-blue-600 text-white' : 'bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-400 border border-slate-200 dark:border-slate-700'
           }`}
         >
@@ -84,7 +84,7 @@ export default function WrongQuestionsPage() {
         </button>
         <button
           onClick={() => setFilter('unreviewed')}
-          className={`px-4 py-2 rounded-lg text-sm font-medium transition-colors ${
+          className={`px-3 sm:px-4 py-2 rounded-lg text-xs sm:text-sm font-medium transition-colors min-h-[40px] ${
             filter === 'unreviewed' ? 'bg-blue-600 text-white' : 'bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-400 border border-slate-200 dark:border-slate-700'
           }`}
         >

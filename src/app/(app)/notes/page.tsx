@@ -82,15 +82,15 @@ export default function NotesPage() {
   }
 
   return (
-    <div className="space-y-6">
-      <div className="flex items-center justify-between">
+    <div className="space-y-4 sm:space-y-6">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-bold text-slate-900 dark:text-white">学习笔记</h1>
-          <p className="text-slate-500 dark:text-slate-400 mt-1">记录每天的学习心得</p>
+          <h1 className="text-xl sm:text-2xl font-bold text-slate-900 dark:text-white">学习笔记</h1>
+          <p className="text-sm text-slate-500 dark:text-slate-400 mt-1">记录每天的学习心得</p>
         </div>
         <button
           onClick={() => { setShowNewForm(true); setEditingNote(null); setContent(''); }}
-          className="flex items-center gap-2 px-4 py-2 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-sm font-medium transition-colors"
+          className="flex items-center justify-center gap-2 px-4 py-2 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-sm font-medium transition-colors min-h-[44px]"
         >
           <Plus className="w-4 h-4" /> 新建笔记
         </button>
@@ -98,17 +98,17 @@ export default function NotesPage() {
 
       {/* New/Edit Form */}
       {showNewForm && (
-        <div className="bg-white dark:bg-slate-800 rounded-xl p-5 border border-slate-200 dark:border-slate-700 space-y-4">
-          <h3 className="font-semibold text-slate-900 dark:text-white">
+        <div className="bg-white dark:bg-slate-800 rounded-xl p-4 sm:p-5 border border-slate-200 dark:border-slate-700 space-y-4">
+          <h3 className="font-semibold text-sm sm:text-base text-slate-900 dark:text-white">
             {editingNote ? `编辑 Day ${editingNote.day_number} 笔记` : '新建笔记'}
           </h3>
           {!editingNote && (
-            <div className="flex items-center gap-3">
+            <div className="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-3">
               <label className="text-sm text-slate-600 dark:text-slate-400">关联课程：</label>
               <select
                 value={newDayNumber}
                 onChange={(e) => setNewDayNumber(parseInt(e.target.value))}
-                className="px-3 py-1.5 rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-700 text-sm text-slate-900 dark:text-white"
+                className="w-full sm:w-auto px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-700 text-sm text-slate-900 dark:text-white min-h-[44px]"
               >
                 {allCourses.map(course => (
                   <option key={course.day_number} value={course.day_number}>
@@ -121,19 +121,19 @@ export default function NotesPage() {
           <textarea
             value={content}
             onChange={(e) => setContent(e.target.value)}
-            className="w-full h-40 p-4 rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-700 text-slate-900 dark:text-white resize-none focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none"
+            className="w-full h-32 sm:h-40 p-3 sm:p-4 rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-700 text-sm sm:text-base text-slate-900 dark:text-white resize-none focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none"
             placeholder="写下你的学习笔记..."
           />
           <div className="flex gap-2">
             <button
               onClick={handleSave}
-              className="px-4 py-2 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-sm font-medium transition-colors"
+              className="px-4 py-2 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-sm font-medium transition-colors min-h-[44px]"
             >
               保存
             </button>
             <button
               onClick={() => { setShowNewForm(false); setEditingNote(null); setContent(''); }}
-              className="px-4 py-2 rounded-lg bg-slate-100 dark:bg-slate-700 text-slate-700 dark:text-slate-300 text-sm font-medium transition-colors"
+              className="px-4 py-2 rounded-lg bg-slate-100 dark:bg-slate-700 text-slate-700 dark:text-slate-300 text-sm font-medium transition-colors min-h-[44px]"
             >
               取消
             </button>
@@ -150,11 +150,11 @@ export default function NotesPage() {
       ) : (
         <div className="space-y-3">
           {notes.map(note => (
-            <div key={note.id} className="bg-white dark:bg-slate-800 rounded-xl p-5 border border-slate-200 dark:border-slate-700">
+            <div key={note.id} className="bg-white dark:bg-slate-800 rounded-xl p-4 sm:p-5 border border-slate-200 dark:border-slate-700">
               <div className="flex items-start justify-between mb-3">
-                <div className="flex items-center gap-2">
-                  <BookOpen className="w-4 h-4 text-blue-500" />
-                  <span className="text-sm font-medium text-blue-600 dark:text-blue-400">
+                <div className="flex items-center gap-2 min-w-0 flex-1">
+                  <BookOpen className="w-4 h-4 text-blue-500 shrink-0" />
+                  <span className="text-xs sm:text-sm font-medium text-blue-600 dark:text-blue-400 truncate">
                     Day {note.day_number} - {getCourseTitle(note.day_number)}
                   </span>
                 </div>
