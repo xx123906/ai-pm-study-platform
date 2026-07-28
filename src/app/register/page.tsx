@@ -58,8 +58,8 @@ export default function RegisterPage() {
         setError('注册成功！请检查邮箱完成验证后登录');
         setTimeout(() => router.push('/login'), 2000);
       }
-    } catch (err) {
-      setError('注册失败，请稍后重试');
+    } catch (err: any) {
+      setError(err?.message || '注册失败，请稍后重试');
     } finally {
       setLoading(false);
     }
