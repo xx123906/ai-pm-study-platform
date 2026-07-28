@@ -126,6 +126,12 @@ export default function LoginPage() {
               立即注册
             </Link>
           </p>
+
+          <p className="text-center text-sm mt-3">
+            <Link href="/forgot-password" className="text-blue-600 dark:text-blue-400 hover:underline font-medium">
+              忘记密码？
+            </Link>
+          </p>
         </div>
       </div>
     </div>
