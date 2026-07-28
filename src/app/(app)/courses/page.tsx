@@ -1,13 +1,13 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useState, Suspense } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useAuth } from '@/lib/auth-provider';
 import { weeks, fetchAllCourses, getWeekCoursesFromList, getMaxUnlockedDay, type CourseDaySummary } from '@/lib/course-data';
 import { BookOpen, CheckCircle2, Clock, ChevronRight, Lock } from 'lucide-react';
 import Link from 'next/link';
 
-export default function CoursesPage() {
+function CoursesContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const { user, session, isLoading } = useAuth();
@@ -140,5 +140,13 @@ export default function CoursesPage() {
         })}
       </div>
     </div>
+  );
+}
+
+export default function CoursesPage() {
+  return (
+    <Suspense fallback={<div className="flex items-center justify-center h-64"><div className="animate-spin w-8 h-8 border-2 border-blue-600 border-t-transparent rounded-full" /></div>}>
+      <CoursesContent />
+    </Suspense>
   );
 }
